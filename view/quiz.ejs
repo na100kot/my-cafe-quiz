@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Викторина Кафе</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="/">⬅ Назад в меню</a>
+        <h2>Чат-Викторина 🏆</h2>
+        
+        <div id="messages" style="height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin: 10px 0; background: #fff;"></div>
+        
+        <form id="quiz-form" style="display: flex; gap: 5px;">
+            <input id="m" autocomplete="off" placeholder="Ваш ответ..." style="flex-grow: 1; padding: 5px;" />
+            <button style="padding: 5px 15px; cursor: pointer;">Отправить</button>
+        </form>
+    </div>
+
+    <script>
+        const socket = io();
+        const username = prompt("Введите ваше имя:") || "Гость";
+
+        // Сообщаем серверу, кто зашел
+        socket.emit('join', username);
+
+        const form = document.getElementById('quiz-form');
+        const input = document.getElementById('m');
+        const messagesDiv = document.getElementById('messages');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (input.value) {
+                socket.emit('chat message', input.value);
+                input.value = '';
+            }
+        });
+
+        // Слушаем сообщения от сервера
+        socket.on('chat message', (data) => {
+            const item = document.createElement('div');
+            item.innerHTML = `<strong>${data.user}:</strong> ${data.text}`;
+            messagesDiv.appendChild(item);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Наше Кафе - Меню</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <nav style="margin-bottom: 15px; text-align: center;">
+            <a href="/quiz" style="color: #408080; font-weight: bold;">🏆 Играть в Викторину (Чат)</a>
+        </nav>
+
+        <h1>Наше меню ☕</h1>
+        
+        <div class="controls">
+            <form action="/" method="GET" class="search-form">
+                <input type="text" name="search" placeholder="Поиск..." value="<%= searchQuery %>">
+                <button type="submit">Найти</button>
+            </form>
+            <div class="sort-links">
+                Сортировать: 
+                <a href="/?search=<%= searchQuery %>&sort=asc" class="<%= sortOrder === 'asc' ? 'active' : '' %>">А-Я</a> | 
+                <a href="/?search=<%= searchQuery %>&sort=desc" class="<%= sortOrder === 'desc' ? 'active' : '' %>">Я-А</a>
+            </div>
+        </div>
+
+        <div class="add-form">
+            <input type="text" id="name" placeholder="Новое блюдо">
+            <input type="text" id="desc" placeholder="Описание">
+            <button onclick="addItem()">Добавить</button>
+        </div>
+
+        <div id="menu-list">
+            <% items.forEach(function(item) { %>
+                <div class="card" id="item-<%= item.id %>">
+                    <div>
+                        <h3><%= item.name %></h3>
+                        <p><%= item.description %></p>
+                    </div>
+                    <div class="actions">
+                        <button class="edit-btn" onclick="editItem(<%= item.id %>)">✏️</button>
+                        <button class="del-btn" onclick="deleteItem(<%= item.id %>)">❌</button>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+
+        <% if (totalPages > 1) { %>
+            <div class="pagination">
+                <% for(let i = 1; i <= totalPages; i++) { %>
+                    <a href="/?page=<%= i %>&search=<%= searchQuery %>&sort=<%= sortOrder %>" 
+                       class="<%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+    <script src="/app.js"></script>
+</body>
+</html>
